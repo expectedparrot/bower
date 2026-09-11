@@ -1,0 +1,30 @@
+[
+  {
+    "id": "morgan",
+    "name": "Morgan",
+    "role": "COO and commissioner",
+    "department": "Executive",
+    "email": "morgan@example.com",
+    "notes": "Requested the diagnostic and can introduce the plant teams"
+  },
+  {
+    "id": "alex",
+    "name": "Alex",
+    "role": "Plant manager",
+    "department": "Operations",
+    "tenure": "3 years",
+    "email": "alex@example.com",
+    "incentives": "On-time delivery and overtime budget",
+    "sensitivities": "Team has raised concerns about blame",
+    "attributes": {"site": "North"}
+  },
+  {
+    "id": "pat",
+    "name": "Pat",
+    "role": "Finance lead",
+    "department": "Finance",
+    "tenure": "3 years",
+    "email": "pat@example.com",
+    "attributes": {"site": "North"}
+  }
+]

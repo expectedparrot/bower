@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A worked Bower example: interview the study commissioner, design stakeholder conversations, and test a business hypothesis against evidence.">
+  <meta name="color-scheme" content="light">
+  <title>Bower — From a business question to an evidence-backed diagnosis</title>
+  <style>
+    :root { --ink:#203329; --muted:#56675c; --green:#235d42; --soft:#edf3ed; --paper:#fafaf6; --line:#d9e1d7; --warm:#fbf3e3; --code:#192c23; --sidebar:248px; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:24px; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    a { color:var(--green); text-underline-offset:3px; }
+    a:hover { text-decoration-thickness:2px; }
+    :focus-visible { outline:3px solid #ba741b; outline-offset:4px; }
+    .skip { position:fixed; z-index:50; top:8px; left:8px; padding:10px 16px; background:white; transform:translateY(-160%); }
+    .skip:focus { transform:translateY(0); }
+    .sidebar { position:fixed; inset:0 auto 0 0; width:var(--sidebar); padding:34px 24px; border-right:1px solid var(--line); overflow:auto; background:#f0f3ec; }
+    .brand { display:block; margin-bottom:2px; color:var(--ink); font:600 34px/1.2 Georgia,serif; text-decoration:none; letter-spacing:-1px; }
+    .brand-note { margin:0 0 36px; color:var(--muted); font-size:12px; }
+    .nav-label,.eyebrow,.step { text-transform:uppercase; font-size:11px; font-weight:750; letter-spacing:.13em; color:var(--green); }
+    .sidebar nav a { display:block; margin:4px -10px; padding:8px 10px; font-size:13px; text-decoration:none; border-radius:5px; }
+    .sidebar nav a:hover,.sidebar nav a[aria-current="location"] { background:#dde8dc; color:#163e2b; }
+    .sidebar .aside-note { margin-top:30px; padding-top:20px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
+    main { margin-left:var(--sidebar); }
+    article { max-width:980px; margin:auto; padding:55px 60px 70px; }
+    .hero { padding:18px 0 32px; border-bottom:2px solid var(--green); }
+    h1,h2,h3 { line-height:1.2; }
+    h1 { max-width:740px; margin:18px 0 22px; font:500 clamp(36px,4.5vw,58px)/1.08 Georgia,serif; letter-spacing:-.035em; }
+    .lede { max-width:680px; color:var(--muted); font-size:19px; line-height:1.65; }
+    .meta { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:24px; font-size:12px; color:var(--muted); }
+    h2 { margin:10px 0 22px; font:500 32px/1.2 Georgia,serif; letter-spacing:-.025em; }
+    h3 { margin:30px 0 12px; font-size:18px; }
+    p { margin:12px 0 18px; }
+    section { padding-top:62px; }
+    section + section { margin-top:40px; border-top:1px solid var(--line); }
+    .route { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; padding:0; margin:28px 0; list-style:none; }
+    .route li { padding:14px; border-top:3px solid #8ca98f; background:var(--soft); font-size:12px; }
+    .route strong { display:block; margin-bottom:5px; font-size:14px; }
+    .callout { margin:24px 0; padding:18px 22px; border-left:3px solid var(--green); background:var(--soft); }
+    .callout p { margin:5px 0; }
+    .callout.warm { background:var(--warm); border-color:#9b661b; }
+    code { padding:2px 5px; border-radius:3px; background:#eaf0e8; font: .85em ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:anywhere; }
+    .code-block { margin:18px 0 24px; border-radius:7px; overflow:hidden; background:var(--code); }
+    .code-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 16px; border-bottom:1px solid #3b4d41; color:#bacebe; font-size:11px; letter-spacing:.025em; }
+    pre { margin:0; overflow:auto; padding:18px; color:#e6eee3; font:12px/1.75 ui-monospace,SFMono-Regular,Consolas,monospace; tab-size:2; }
+    pre code { padding:0; background:none; color:inherit; font:inherit; overflow-wrap:normal; }
+    .token.string { color:#e8ce97; }
+    .token.command { color:#8edaba; font-weight:700; }
+    .token.flag { color:#a5cfff; }
+    .token.comment { color:#a1b09f; font-style:italic; }
+    .token.number { color:#d6b6ed; }
+    .token.continuation { color:#c1cdbd; }
+    .copy { display:none; border:1px solid #607565; border-radius:4px; padding:4px 10px; background:transparent; color:#edf3ed; cursor:pointer; font:inherit; }
+    .copy:hover { background:#3b5444; }
+    .conversation { margin:24px 0; padding:22px 26px; border:1px solid var(--line); border-radius:7px; background:#fff; }
+    .speaker { margin:0 0 6px; color:var(--green); font-size:11px; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
+    .conversation blockquote { margin:0 0 22px; font:19px/1.6 Georgia,serif; }
+    .conversation blockquote:last-child { margin-bottom:0; }
+    details { margin:20px 0; padding:14px 18px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+    summary { cursor:pointer; color:var(--green); font-weight:600; }
+    details[open] summary { margin-bottom:18px; }
+    .table-wrap { overflow-x:auto; margin:22px 0; }
+    table { width:100%; border-collapse:collapse; font-size:13px; line-height:1.6; }
+    caption { text-align:left; color:var(--muted); margin-bottom:12px; font-size:12px; }
+    th,td { padding:13px 14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { color:var(--green); font-size:11px; text-transform:uppercase; letter-spacing:.04em; background:var(--soft); }
+    .cards { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:22px 0; }
+    .card { padding:22px; border:1px solid var(--line); border-radius:7px; background:#fff; }
+    .card h3 { margin:0 0 5px; }
+    .card .role { margin-top:0; color:var(--muted); font-size:12px; }
+    .card p:last-child { margin-bottom:0; }
+    .badge { display:inline-block; margin-bottom:14px; padding:3px 9px; font-size:11px; font-weight:700; border:1px solid #bc9b60; border-radius:4px; color:#795119; background:var(--warm); }
+    .result { padding:26px; border:1px solid #c1ccb9; border-radius:7px; background:white; }
+    .result h3 { margin:0 0 14px; font:25px/1.3 Georgia,serif; }
+    .small { font-size:13px; color:var(--muted); }
+    footer { margin-top:70px; padding-top:24px; border-top:2px solid var(--green); color:var(--muted); font-size:12px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+    @media (max-width:1080px) { :root { --sidebar:215px; } article { padding:36px 34px 60px; } }
+    @media (max-width:780px) { .sidebar { position:static; width:auto; padding:22px; border-right:0; border-bottom:1px solid var(--line); } .brand-note { margin-bottom:16px; } .sidebar nav { display:flex; flex-wrap:wrap; gap:4px 18px; } .sidebar nav a { margin:0; padding:4px 0; } .nav-label,.aside-note { display:none; } main { margin:0; } article { padding:24px 22px 50px; } .hero { padding-top:12px; } section { padding-top:40px; } .route { grid-template-columns:1fr 1fr; } }
+    @media (max-width:480px) { .cards { grid-template-columns:1fr; } h1 { font-size:38px; } h2 { font-size:28px; } .conversation { padding:18px; } pre { font-size:11px; } }
+    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+    @media print { .sidebar,.skip,.copy { display:none!important; } main { margin:0; } article { max-width:none; padding:0; } body { background:#fff; font-size:10pt; } section { padding-top:24px; } h1 { font-size:32pt; } h2 { break-after:avoid; } .code-block,.card,.result,.conversation { break-inside:avoid; } pre { white-space:pre-wrap; overflow-wrap:anywhere; color:#000; font-size:8pt; } .code-block,.code-head { background:#f2f2f2; color:#222; } details { border:0; padding:0; } a { color:inherit; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the walkthrough</a>
+  <aside class="sidebar">
+    <a class="brand" href="#top">Bower<span aria-hidden="true">.</span></a>
+    <p class="brand-note">Stakeholder research, structured.</p>
+    <p class="nav-label">A worked example</p>
+    <nav aria-label="Walkthrough contents">
+      <a href="#situation">01 &nbsp; The business question</a>
+      <a href="#context">02 &nbsp; Firm and people</a>
+      <a href="#commissioner">03 &nbsp; Start with the commissioner</a>
+      <a href="#hypothesis">04 &nbsp; Structure the diagnosis</a>
+      <a href="#stakeholders">05 &nbsp; Prepare each conversation</a>
+      <a href="#interviews">06 &nbsp; Deliver through EP</a>
+      <a href="#simulation">07 &nbsp; Simulate a persona</a>
+      <a href="#evidence">08 &nbsp; Check the evidence</a>
+      <a href="#assessment">09 &nbsp; Make an assessment</a>
+      <a href="#artifacts">10 &nbsp; Close the loop</a>
+    </nav>
+    <p class="aside-note">Python 3.11+<br>Local storage · JSON commands<br>Delivery through Expected Parrot</p>
+  </aside>
+  <main id="main">
+    <article>
+      <header class="hero" id="top">
+        <div class="eyebrow">Bower / Field guide 01</div>
+        <h1>From a business question to an evidence-backed diagnosis.</h1>
+        <p class="lede">Record what you know about the firm and its people. Interview the person commissioning the study. Turn their mandate into focused stakeholder conversations. Follow the evidence when the answers disagree.</p>
+        <div class="meta"><span>Worked case: late deliveries at a manufacturer</span><span>Survey design → EP delivery → registered results</span></div>
+      </header>
+
+      <section id="situation">
+        <div class="step">01 / The situation</div>
+        <h2>“Why are our deliveries late?”</h2>
+        <p>Morgan, the COO of Acme Manufacturing, wants to improve delivery performance at the North plant without adding headcount. Morgan suspects that orders lose their owner when one shift hands work to the next.</p>
+        <p>That is a useful starting belief. The study needs to establish whether it explains the delays, what else might explain them, and what evidence would justify changing the process.</p>
+        <ol class="route" aria-label="Study workflow">
+          <li><strong>Commission</strong>Agree on the decision and scope.</li>
+          <li><strong>Design</strong>Make the hypothesis testable.</li>
+          <li><strong>Interview</strong>Hear different perspectives.</li>
+          <li><strong>Assess</strong>Check claims against records.</li>
+        </ol>
+        <p>A calling agent operates Bower and EP on behalf of the study team. Bower records the commissioning brief and builds a custom EDSL survey for each stakeholder. Expected Parrot hosts and delivers those surveys by email. Returned EDSL Results are registered in <code>.bower</code>, where they become sources for the diagnosis.</p>
+        <h3>Set up the engagement</h3>
+        <div class="code-block"><div class="code-head">Terminal · begin the example</div><pre><code data-run="setup">bower init ./acme-study --company "Acme Manufacturing"
+cd acme-study</code></pre></div>
+        <p>Start with the background already available, then use the commissioning conversation to confirm the decision and fill gaps. The commands below follow one study; expanded sections show the commissioning answers. Replace the human survey UUIDs with the values returned by EP, and retrieve results after each stakeholder responds. Use a fresh directory, because Bower preserves existing records and output files.</p>
+      </section>
+
+      <section id="context">
+        <div class="step">02 / Build the context store</div>
+        <h2>Start with the firm and the people you already know.</h2>
+        <p>Before the first conversation, record the business model, operating footprint, known people, and what you have learned from existing material. Keep a source beside each background entry, and distinguish recorded facts from working assumptions. Add more as the study develops.</p>
+        <div class="code-block"><div class="code-head">Terminal · firm details and sourced background</div><pre><code data-run="company">bower company set --industry "Industrial manufacturing" \
+  --description "Makes components for business customers" \
+  --business-model "Manufacture to customer orders" \
+  --attributes '{"sites":["North","South"]}' \
+  --source "Company overview supplied by Morgan"
+
+bower company add-info footprint --kind fact \
+  --text "The North and South plants share central finance; North runs day and overnight shifts" \
+  --source "Company overview and organization chart"
+
+bower company add-info delivery-pattern --kind assumption \
+  --text "Delivery delays may be concentrated at North; the comparison with South is unverified" \
+  --source "Initial email from Morgan"
+bower company show</code></pre></div>
+        <h3>Record the commissioner and potential interviewees up front</h3>
+        <p>This is a roster of people who may matter to the study. The commissioner can refine whom to interview later.</p>
+        <div class="code-block"><div class="code-head">Terminal · the commissioner is a person in the store</div><pre><code data-run="sponsor">bower stakeholder add morgan --name "Morgan" --role "COO and commissioner" \
+  --department "Executive" --email "morgan@example.com" \
+  --notes "Requested the diagnostic and can introduce the plant teams" \
+  --source "Study request and organization chart"</code></pre></div>
+        <div class="code-block"><div class="code-head">Terminal · stakeholder context</div><pre><code data-run="stakeholders">bower stakeholder add alex --name "Alex" \
+  --role "Plant manager" --department "Operations" --tenure "3 years" \
+  --email "alex@example.com" \
+  --incentives "On-time delivery and overtime budget" \
+  --sensitivities "Team has raised concerns about blame" \
+  --attributes '{"site":"North"}' --source "Role descriptions and organization chart"
+
+bower stakeholder add pat --name "Pat" \
+  --role "Finance lead" --department "Finance" --tenure "3 years" \
+  --email "pat@example.com" \
+  --attributes '{"site":"North"}' --source "Role descriptions and organization chart"</code></pre></div>
+        <h3>Add what you know about each person</h3>
+        <div class="code-block"><div class="code-head">Terminal · facts and working assumptions about Alex</div><pre><code data-run="background">bower stakeholder add-info alex responsibilities --kind fact \
+  --text "Owns the shift schedule and reviews the overnight backlog each morning" \
+  --source "Role description and introductory email"
+
+bower stakeholder add-info alex change-preference --kind assumption \
+  --text "Likely prefers changes that clarify ownership without adding approvals" \
+  --source "Analyst working assumption"
+bower stakeholder add-info pat records-access --kind fact \
+  --text "Maintains the late-order cost sample and can retrieve freight invoices" \
+  --source "Finance team introduction"
+bower stakeholder list
+bower context show --output study-context.md
+bower context show --stakeholder alex
+bower agent-start</code></pre></div>
+        <p><code>context show</code> brings firm details and people into one private preparation view. Use <code>--stakeholder ID</code> to focus on one person or <code>--format json</code> for structured data. Text read with <code>--file</code> is copied into the database; its source label and revision history stay with it.</p>
+        <details>
+          <summary>Import a roster or add longer background documents</summary>
+          <p>For a larger team, save a JSON array as <code>people.json</code>. Each person needs a unique ID, name, and role; the other profile fields are optional. This alternative is for new people: duplicate IDs reject the entire import.</p>
+          <div class="code-block"><div class="code-head">people.json · additional people</div><pre><code>[
+  {"id":"lee","name":"Lee","role":"Night-shift supervisor","department":"Operations"},
+  {"id":"sam","name":"Sam","role":"Order analyst","department":"Operations"}
+]</code></pre></div>
+          <div class="code-block"><div class="code-head">Terminal · import and enrich the roster</div><pre><code>bower stakeholder import --file people.json --source "Organization chart supplied by Morgan"
+bower company add-info operations-overview --file operations-overview.txt \
+  --source "Operations overview, September" --kind fact
+bower stakeholder add-info lee background --file lee-background.txt \
+  --source "Night-shift introduction" --kind fact</code></pre></div>
+          <p>Use UTF-8 text files for background entries. Record only relevant content and identify its source; Bower does not fetch links or extract PDFs automatically.</p>
+        </details>
+        <p>Revise details with <code>company set</code> or <code>stakeholder update ID</code>. Revise a sourced entry with <code>company update-info INFO_ID</code> or <code>stakeholder update-info PERSON INFO_ID</code>. For example:</p>
+        <div class="code-block"><div class="code-head">Terminal · retain the correction history</div><pre><code>bower company update-info delivery-pattern --kind fact \
+  --text "The baseline report shows a higher late-delivery share at North than South" \
+  --source "Baseline delivery report, September"
+bower history companies company
+bower history stakeholders alex</code></pre></div>
+        <p>Background entries inform preparation. Link and assess evidence separately when using a claim to support a study finding.</p>
+      </section>
+
+      <section id="commissioner">
+        <div class="step">03 / Establish the mandate</div>
+        <h2>The first interview is with Morgan.</h2>
+        <p>Use the existing Morgan profile to start the brief. Before committing to interviewees, understand what the sponsor needs to decide, what a useful result looks like, and what the study can realistically cover. Ask one question at a time and record Morgan’s actual answers.</p>
+        <div class="conversation">
+          <p class="speaker">Facilitator</p>
+          <blockquote>What prompted this study, and what decision do you need to make with its findings?</blockquote>
+          <p class="speaker">Morgan · COO and study commissioner</p>
+          <blockquote>We need to decide how to reduce late deliveries at the North plant without adding headcount. I want to know which process change is worth piloting.</blockquote>
+        </div>
+        <p>For an agent-operated conversation, start the brief and ask Bower for the next prompt. Record the answer after the commissioner responds:</p>
+        <div class="code-block"><div class="code-head">Terminal · capture the commissioning conversation</div><pre><code data-run="brief-start">bower brief start --stakeholder morgan
+bower brief next
+bower brief answer decision --text "Decide how to reduce late deliveries at the North plant without adding headcount, and choose a process change to pilot."</code></pre></div>
+        <div class="table-wrap"><table>
+          <caption>The resulting mandate, in Morgan’s words</caption>
+          <thead><tr><th scope="col">Topic</th><th scope="col">What we learn</th></tr></thead>
+          <tbody>
+            <tr><td>Success</td><td>Find causes that can be checked against order logs, then propose a pilot.</td></tr>
+            <tr><td>Scope</td><td>North plant, last quarter. Pricing is out of scope.</td></tr>
+            <tr><td>Current belief</td><td>Shift ownership may be the problem. Upstream delays would challenge that view.</td></tr>
+            <tr><td>People and data</td><td>Hear operations, finance, supervisors, and frontline staff. Obtain timestamps and material records.</td></tr>
+            <tr><td>Guardrails</td><td>The study team retains notes; findings use unattributed themes and focus on processes.</td></tr>
+            <tr><td>Delivery</td><td>A short diagnostic and proposed pilot within two weeks.</td></tr>
+          </tbody>
+        </table></div>
+        <details>
+          <summary>Record the remaining seven answers and finish the brief</summary>
+          <p>These are the remaining answers in this example. In a live study, use <code>brief next</code> between answers and discuss unknowns with the commissioner.</p>
+          <div class="code-block"><div class="code-head">Terminal · complete the mandate</div><pre><code data-run="brief-finish">bower brief answer success --text "Find causes we can verify against order logs and propose a pilot to improve on-time delivery."
+bower brief answer scope --text "North plant, last quarter. Compare with South if data is available. Pricing is out of scope."
+bower brief answer beliefs --text "I suspect shift ownership gaps. I would change my mind if timestamps locate delays upstream."
+bower brief answer stakeholders --text "Plant manager, finance lead, shift supervisors, and frontline staff, including people who disagree."
+bower brief answer data --text "Order timestamps from operations, material availability records, and freight invoices from finance."
+bower brief answer guardrails --text "Study team retains notes. Share unattributed themes. Explain that we are studying processes."
+bower brief answer delivery --text "A short diagnostic and proposed pilot in two weeks. Confirm ownership and practical constraints."
+bower brief finish
+bower brief show --output commissioning-brief.md</code></pre></div>
+        </details>
+        <div class="callout"><p><strong>Prefer an interactive terminal conversation?</strong> On a new project, <code>bower brief run --name "Morgan" --role "COO"</code> asks the questions and saves each answer. You can also use <code>brief run</code> to resume an unfinished brief. Enter <code>/pause</code> to continue later.</p></div>
+        <p>Stakeholder interview planning requires a completed brief. Each guide retains the brief used to create it. Completion records the commissioning conversation; it does not certify that unknowns are resolved or that Morgan has formally signed off.</p>
+      </section>
+
+      <section id="hypothesis">
+        <div class="step">04 / Structure before fieldwork</div>
+        <h2>Give the hypothesis a way to fail.</h2>
+        <p>Start an operational issue branch, with shift handoffs beneath it. This walkthrough follows one branch; a complete diagnosis would also examine material availability and other plausible causes.</p>
+        <div class="code-block"><div class="code-head">Terminal · issue tree and hypothesis</div><pre><code data-run="hypothesis">bower issue add operations --title "Operational causes of late deliveries"
+bower issue add handoffs --parent operations --title "Shift handoffs"
+
+bower hypothesis add ownership --issue handoffs \
+  --statement "Ownership gaps at shift changes delay orders" \
+  --topic "shift handoffs" \
+  --test-question "Walk me through how orders move across a shift change." \
+  --disconfirming-evidence "Order timestamps show that delays occur before shift handoffs"</code></pre></div>
+        <p>The statement, question, and disconfirming evidence do different jobs. The statement defines what you are testing. The question invites a description of events. The disconfirming evidence specifies an observation that would undermine the proposed explanation.</p>
+        <div class="callout"><p><strong>A useful probe:</strong> “When does the handoff work well, and what is different then?” Ask about exceptions before deciding that the sponsor’s explanation is right.</p></div>
+      </section>
+
+      <section id="stakeholders">
+        <div class="step">05 / Prepare deliberately</div>
+        <h2>One hypothesis. Two different conversations.</h2>
+        <div class="cards">
+          <div class="card"><h3>Alex</h3><p class="role">Plant manager · Operations</p><p>Can describe ownership, queues, and shift routines. Start with a recent handoff and trace what happened to an order.</p></div>
+          <div class="card"><h3>Pat</h3><p class="role">Finance lead · Finance</p><p>Can connect late orders to records and costs. Ask how the sample was assembled and what its timestamps show.</p></div>
+        </div>
+
+        <p>Use the target’s actual email for a live study; the addresses here are examples. Preparation context belongs in the private guide. In real studies, record information supplied by the commissioner or stakeholder, and label assumptions explicitly. A job title alone does not establish a person’s incentives.</p>
+        <div class="code-block"><div class="code-head">Terminal · plan and customize before starting</div><pre><code data-run="guides">bower interview plan alex-01 --stakeholder alex --hypothesis ownership \
+  --purpose "Understand operational delays and identify records to check" \
+  --minutes 30 --lead "Sam" --note-taker "Lee"
+
+bower interview plan pat-01 --stakeholder pat --hypothesis ownership \
+  --purpose "Trace the timing and costs of late orders" --minutes 30
+
+bower interview question pat-01 q3 \
+  --text "Walk me through the timing and costs in your sample of late orders." \
+  --probe "How were those orders selected?" \
+  --probe "Which timestamps identify when the delay began?"
+
+bower interview guide alex-01 --output alex-guide.md
+bower interview guide pat-01 --output pat-guide.md</code></pre></div>
+        <div class="table-wrap"><table>
+          <caption>The seven-question structure for a guide testing one hypothesis</caption>
+          <thead><tr><th scope="col">Question</th><th scope="col">Purpose</th><th scope="col">How the conversation develops</th></tr></thead>
+          <tbody>
+            <tr><td><code>q1</code></td><td>Rapport</td><td>Responsibilities and what success looks like.</td></tr>
+            <tr><td><code>q2</code></td><td>Facts</td><td>A concrete example of how work gets done.</td></tr>
+            <tr><td><code>q3</code></td><td>Diagnosis</td><td>The hypothesis-specific question, tailored to this person.</td></tr>
+            <tr><td><code>q4</code></td><td>Challenge</td><td>Exceptions and alternative explanations.</td></tr>
+            <tr><td><code>q5</code></td><td>Verification</td><td>Records or measures that could check the account.</td></tr>
+            <tr><td><code>q6</code></td><td>Implementation</td><td>Concerns, constraints, and what would help.</td></tr>
+            <tr><td><code>q7</code></td><td>Closing</td><td>“Is there anything I haven’t asked that I should have?”</td></tr>
+          </tbody>
+        </table></div>
+        <p>The private guide includes a snapshot of firm details and the stakeholder’s sourced background as they stood when it was planned. Review that context and edit the questions before building the EDSL survey; building freezes the exact questions and registers their artifacts. You can select up to three hypotheses, but additional hypotheses add questions. Optional probes are available when a particular answer deserves more depth.</p>
+      </section>
+
+      <section id="interviews">
+        <div class="step">06 / Hand execution to EDSL</div>
+        <h2>Build the survey. Deliver it through EP.</h2>
+        <p>The stakeholder conversation takes place in humanize. Bower prepares and registers the survey, and EP owns hosting, email delivery, and response collection. Bower then registers the returned results for analysis.</p>
+        <ol class="route" aria-label="EDSL handoff">
+          <li><strong>Bower</strong>Build and register survey.ep.</li>
+          <li><strong>EP</strong>Host the survey and email the target.</li>
+          <li><strong>Stakeholder</strong>Complete the human survey.</li>
+          <li><strong>Bower</strong>Register results and assess evidence.</li>
+        </ol>
+        <div class="code-block"><div class="code-head">Terminal · build both registered surveys</div><pre><code data-run="build">bower interview build alex-01 --output artifacts/interviews/alex-01
+bower interview build pat-01 --output artifacts/interviews/pat-01</code></pre></div>
+        <p><code>--output</code> names a new directory, relative to the current working directory. Each build writes <code>survey.ep</code>, <code>agents.ep</code>, <code>delivery-map.json</code>, and <code>manifest.json</code> there. For Alex, the survey is <code>artifacts/interviews/alex-01/survey.ep</code>. Bower registers the paths and hashes and retains a copy in <code>.bower/interviews/alex-01/</code>. The survey contains the tailored questions. The single-person roster carries the target email and identifiers that bind returned results to this interview. Private preparation notes and the sponsor’s hypotheses remain in Bower.</p>
+        <p>In the installed EP CLI, model inference uses <code>ep run</code>; human hosting and delivery use the <code>ep humanize</code> commands below. Use the files at the explicit build paths below. EP writes <code>results.ep</code> to the path you supply, then Bower imports that exact file.</p>
+        <h3>Create and deliver Alex’s survey</h3>
+        <div class="code-block"><div class="code-head">Terminal · EP hosts the survey</div><pre><code data-remote="create-alex">ep humanize create \
+  --survey artifacts/interviews/alex-01/survey.ep \
+  --agent_list artifacts/interviews/alex-01/agents.ep \
+  --delivery_map artifacts/interviews/alex-01/delivery-map.json \
+  --name "Acme operations interview" \
+  --survey_visibility private --agent_list_visibility private</code></pre></div>
+        <p>Use the human survey UUID returned by EP in the next two commands. Registration records that external survey in Bower. The delivery command emails the invitation to Alex using the roster’s email field.</p>
+        <div class="code-block"><div class="code-head">Terminal · register the survey and email the target</div><pre><code data-remote="deliver-alex">bower interview register alex-01 --human-survey ALEX_HUMAN_SURVEY_UUID
+
+ep humanize deliveries create ALEX_HUMAN_SURVEY_UUID \
+  --name "Invite Alex" --respondent-email-template respondent_invitation</code></pre></div>
+        <details>
+          <summary>Create, register, and deliver Pat’s tailored survey</summary>
+          <div class="code-block"><div class="code-head">Terminal · the finance conversation</div><pre><code data-remote="deliver-pat">ep humanize create \
+  --survey artifacts/interviews/pat-01/survey.ep \
+  --agent_list artifacts/interviews/pat-01/agents.ep \
+  --delivery_map artifacts/interviews/pat-01/delivery-map.json \
+  --name "Acme finance interview" \
+  --survey_visibility private --agent_list_visibility private
+
+bower interview register pat-01 --human-survey PAT_HUMAN_SURVEY_UUID
+
+ep humanize deliveries create PAT_HUMAN_SURVEY_UUID \
+  --name "Invite Pat" --respondent-email-template respondent_invitation</code></pre></div>
+        </details>
+        <p>Arrange delivery after reviewing the questions and communicating the agreed use of responses. Each delivery command sends an invitation; repeat it only when another invitation is intended.</p>
+        <div class="conversation">
+          <p class="speaker">Alex · Operations · Returned answer to q3</p>
+          <blockquote>Unassigned orders can wait until the next team notices.</blockquote>
+          <p class="speaker">Pat · Finance · Returned answer to the customized q3</p>
+          <blockquote>Our sample shows most late orders waiting for materials earlier in the day.</blockquote>
+        </div>
+        <p>The difference matters. Alex describes a plausible mechanism; Pat raises an alternative location for the delay. Preserve both accounts and identify the records that could distinguish them.</p>
+        <h3>Retrieve and register the results</h3>
+        <p>Once the stakeholders have responded, EP retrieves their native EDSL Results. Bower checks the exact questions, roster binding, target email, and response completeness before retaining the package as <code>results.ep</code>.</p>
+        <div class="code-block"><div class="code-head">Terminal · EP retrieves; Bower registers</div><pre><code data-remote="results">ep humanize responses ALEX_HUMAN_SURVEY_UUID \
+  --output artifacts/interviews/alex-01/results.ep
+bower interview register-results alex-01 \
+  --results artifacts/interviews/alex-01/results.ep
+
+ep humanize responses PAT_HUMAN_SURVEY_UUID \
+  --output artifacts/interviews/pat-01/results.ep
+bower interview register-results pat-01 \
+  --results artifacts/interviews/pat-01/results.ep</code></pre></div>
+        <p>Registration preserves the returned package and maps its answers to the guide’s question IDs. It accepts one complete response for the registered target; incomplete or mismatched packages leave the existing interview record unchanged. Review the imported answers and record your debrief:</p>
+        <div class="code-block"><div class="code-head">Terminal · interpret the returned interviews</div><pre><code data-run="debrief">bower interview show alex-01
+bower interview finish alex-01 \
+  --summary "Ownership gaps may leave orders waiting across shifts" \
+  --surprises "Material shortages may also explain delays" \
+  --tensions "Team wants clearer ownership without additional approvals"
+
+bower interview show pat-01
+bower interview finish pat-01 \
+  --summary "Material delays are an alternative explanation in the finance sample" \
+  --tensions "Teams locate the delay at different process steps"</code></pre></div>
+      </section>
+
+      <section id="simulation">
+        <div class="step">07 / An alternative execution path</div>
+        <h2>Ask a synthetic version of Alex.</h2>
+        <p>The same registered survey can be answered by a synthetic persona through <code>ep run</code>. Use this branch before human delivery to explore the guide, or afterward to compare modeled responses with what you heard. The human interview and its answers retain their own record.</p>
+        <h3>Build up what the model knows about the person</h3>
+        <p>Reuse Alex’s background from the context store. Add more sourced information about responsibilities, experience, goals, constraints, and perspective as it becomes available. Label a working assumption as an assumption so it remains visible in the persona’s inputs.</p>
+        <div class="code-block"><div class="code-head">Terminal · build a persona from the context already recorded</div><pre><code data-simulation="information">bower persona build alex-v1 --stakeholder alex \
+  --company-info footprint --output artifacts/personas/alex-v1
+bower persona show alex-v1</code></pre></div>
+        <p><code>stakeholder add-info</code> accepts <code>--file background.txt</code> for longer material. The persona combines the recorded entries with Alex’s existing role, department, tenure, incentives, sensitivities, notes, and attributes. Its instructions ask the model to distinguish facts from assumptions and acknowledge gaps. The <code>--company-info footprint</code> option includes the selected firm background entry in Alex’s persona. Select only entries this person would know. Other firm notes, sponsor hypotheses, and the commissioning brief are not automatically supplied as persona knowledge.</p>
+        <p><code>persona build</code> writes <code>agents.ep</code> and <code>manifest.json</code> to <code>artifacts/personas/alex-v1/</code>, with a retained copy under <code>.bower/personas/alex-v1/</code>. Review the profile: it is the information EP will send to the model. Contact email is used for human delivery and is excluded from the generated persona’s standard profile fields.</p>
+        <details>
+          <summary>Revise information without changing an existing persona</summary>
+          <div class="code-block"><div class="code-head">Terminal · build another persona version</div><pre><code>bower stakeholder update-info alex responsibilities \
+  --text "Owns the shift schedule across both production lines" \
+  --source "Updated role description"
+bower persona build alex-v2 --stakeholder alex --output artifacts/personas/alex-v2</code></pre></div>
+          <p>Stakeholder history retains the change. The earlier <code>alex-v1</code> profile and simulations remain reproducible; new runs can explicitly select <code>alex-v2</code>.</p>
+        </details>
+        <h3>Write the simulation artifacts and run them with EP</h3>
+        <p>Choose a model in place of <code>MODEL_NAME</code>. Here, <code>--n 3</code> requests three simulated interviews using the same persona version and the exact <code>survey.ep</code> built for Alex.</p>
+        <div class="code-block"><div class="code-head">Terminal · prepare and execute the simulation</div><pre><code data-simulation="prepare">bower simulation prepare alex-pilot --interview alex-01 --persona alex-v1 \
+  --model MODEL_NAME --n 3 --output artifacts/simulations/alex-pilot
+
+ep run --survey artifacts/interviews/alex-01/survey.ep \
+  --agent_list artifacts/simulations/alex-pilot/agents.ep \
+  --model MODEL_NAME --n 3 \
+  --output artifacts/simulations/alex-pilot/results.ep</code></pre></div>
+        <p>The prepare command writes <code>artifacts/simulations/alex-pilot/agents.ep</code> and <code>manifest.json</code>, binding the persona to this run. The survey path in <code>ep run</code> is the same one used for human delivery. EP performs inference. You can specify <code>--service</code> when preparing the run, or <code>--local</code> to ask EP to execute locally; local execution can still call a paid model provider.</p>
+        <div class="callout"><p><strong>Only running simulations?</strong> Build a planned interview with <code>bower interview build ID --mode simulation --output artifacts/interviews/ID</code>. This creates the survey without requiring an email or creating a human delivery roster. A persona can also use any survey already built for human delivery.</p></div>
+        <h3>Register the results with their provenance</h3>
+        <div class="code-block"><div class="code-head">Terminal · register and inspect model responses</div><pre><code data-simulation="results">bower simulation register-results alex-pilot \
+  --results artifacts/simulations/alex-pilot/results.ep
+bower simulation show alex-pilot</code></pre></div>
+        <p>Bower checks the survey, persona profile and instructions, run binding, model, and complete set of requested iterations. It stores <code>results.ep</code>, model metadata, and question-level responses under <code>.bower/simulations/alex-pilot/</code>. A different model, persona version, or repeat run gets a new simulation ID.</p>
+        <p>If a response suggests an issue worth examining, register it as a simulation finding, with its zero-based iteration and question ID:</p>
+        <div class="code-block"><div class="code-head">Terminal · a finding from the modeled persona</div><pre><code data-simulation="evidence">bower evidence add sim-ownership --hypothesis ownership --kind simulation \
+  --simulation alex-pilot --iteration 0 --question q3 --stance supports \
+  --source ".bower/simulations/alex-pilot/results.ep, iteration 0, answer.q3" \
+  --summary "The modeled profile suggests reviewing overnight ownership"
+bower coverage</code></pre></div>
+        <p>Reports show these findings in a separate simulation section. They do not count as stakeholder testimony, completed human interviews, or independent business data. Assessments identify whether their cited sources are observed, simulated, or mixed. The simulation helps explore your assumptions; it does not establish what Alex actually thinks.</p>
+      </section>
+
+      <section id="evidence">
+        <div class="step">08 / Triangulate</div>
+        <h2>An account becomes evidence through a source link.</h2>
+        <p>Write a concise claim, identify the hypothesis it concerns, and cite the specific response. An interview evidence item must reference an answered question. Stances are analyst judgments: <code>supports</code>, <code>challenges</code>, or <code>context</code>.</p>
+        <div class="code-block"><div class="code-head">Terminal · retain both accounts</div><pre><code data-run="claims">bower evidence add e-ops --hypothesis ownership --kind interview --stance supports \
+  --interview alex-01 --question q3 --source ".bower/interviews/alex-01/results.ep, answer.q3" \
+  --summary "Orders can wait for the incoming team to notice they are unassigned."
+
+bower evidence add e-fin --hypothesis ownership --kind interview --stance challenges \
+  --interview pat-01 --question q3 --source ".bower/interviews/pat-01/results.ep, answer.q3" \
+  --summary "The finance sample locates most delays at material availability, earlier in the day."</code></pre></div>
+        <p>Now imagine the study team obtains a five-order sample: two orders waited at shift change, while three waited for materials. Register that observation separately and record what the comparison tells you.</p>
+        <div class="code-block"><div class="code-head">Terminal · register the sample and check a claim</div><pre><code data-run="data">bower evidence add e-log --hypothesis ownership --kind data --stance context \
+  --source "Five-order sample reviewed by the study team" \
+  --summary "Two orders waited at shift change; three waited for materials."
+
+bower evidence check e-ops --against e-log --result inconclusive \
+  --rationale "Some handoff waits are present, but the sample cannot establish the primary cause."</code></pre></div>
+        <div class="table-wrap"><table>
+          <caption>What this evidence does—and does not—establish</caption>
+          <thead><tr><th scope="col">Evidence</th><th scope="col">Contribution</th><th scope="col">Remaining uncertainty</th></tr></thead>
+          <tbody>
+            <tr><td><code>e-ops</code> · Interview</td><td>A plausible ownership mechanism.</td><td>How often it occurs and how much delay it creates.</td></tr>
+            <tr><td><code>e-fin</code> · Interview</td><td>A competing explanation involving materials.</td><td>Whether the finance sample represents the plant.</td></tr>
+            <tr><td><code>e-log</code> · Data</td><td>Both kinds of waiting occur in the sample.</td><td>Which mechanism drives overall late delivery.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout warm"><p><strong>The check records the analyst’s review.</strong> Bower does not open source files or validate the numbers automatically. A check can be corroborated, contradicted, or inconclusive. Repeated claims and small samples do not establish independent, representative evidence.</p></div>
+      </section>
+
+      <section id="assessment">
+        <div class="step">09 / Assess with a rationale</div>
+        <h2>“Inconclusive” is an actionable result.</h2>
+        <p>Ownership gaps may cause some delays, but this evidence does not yet justify making them the focus of the pilot. Record the judgment explicitly and cite the evidence that informed it.</p>
+        <div class="code-block"><div class="code-head">Terminal · assess the hypothesis</div><pre><code data-run="assessment">bower hypothesis assess ownership --status inconclusive \
+  --evidence e-ops --evidence e-fin --evidence e-log \
+  --rationale "Accounts differ and the small sample contains multiple causes. Compare complete timestamp distributions before selecting a pilot."
+
+bower coverage
+bower report --output synthesis.md</code></pre></div>
+        <div class="result">
+          <span class="badge">Analyst assessment · Inconclusive</span>
+          <h3>Ownership gaps at shift changes delay orders</h3>
+          <p>Accounts differ and the small sample contains multiple causes. Compare complete timestamp distributions before selecting a pilot.</p>
+          <p class="small">Evidence: e-ops, e-fin, e-log<br>Interviews completed / planned: 2 / 2<br>Interview claim without a recorded data check: e-fin</p>
+        </div>
+        <p class="small">Illustrative summary of the generated report. The check on e-ops remains inconclusive; having a recorded check does not mean a claim was validated. Hypothesis statuses are analyst judgments, not statistical confidence scores.</p>
+        <p>If further evidence changes the hypothesis itself, use <code>hypothesis revise ID --reason ... --statement ...</code>. This reopens it and retains the earlier version. Coverage identifies guides and evidence tied to a prior statement so you can review their relevance.</p>
+      </section>
+
+      <section id="artifacts">
+        <div class="step">10 / Close the loop</div>
+        <h2>Leave the team with a next move.</h2>
+        <p>The next round should obtain fuller timestamp data, hear from the night shift, and confirm the interpretation of the finance sample. Thank-you and clarification tasks help keep those relationships available.</p>
+        <div class="code-block"><div class="code-head">Terminal · follow-ups and a complete snapshot</div><pre><code data-run="followups">bower followup add logs --interview alex-01 --owner "Sam" \
+  --action "Request complete order timestamps and speak to the night-shift supervisor"
+bower followup add member-check --interview pat-01 --owner "Lee" \
+  --action "Thank Pat and confirm our interpretation of material delays and the sampling method"
+
+bower followup list
+bower agent-start
+bower export records.json</code></pre></div>
+        <p>These follow-up commands create local tasks. Invitation delivery remains with EP. When a task is done, record the outcome with <code>followup complete ID --outcome "..."</code>.</p>
+        <div class="table-wrap"><table>
+          <caption>Files created in acme-study</caption>
+          <thead><tr><th scope="col">Artifact</th><th scope="col">Use</th></tr></thead>
+          <tbody>
+            <tr><td><code>study-context.md</code></td><td>The firm profile, sourced background, and known people before commissioning.</td></tr>
+            <tr><td><code>commissioning-brief.md</code></td><td>The commissioner’s answers and study mandate.</td></tr>
+            <tr><td><code>alex-guide.md</code>, <code>pat-guide.md</code></td><td>Private preparation and the tailored questions.</td></tr>
+            <tr><td><code>synthesis.md</code></td><td>Hypothesis assessment, evidence summaries, and gaps.</td></tr>
+            <tr><td><code>records.json</code></td><td>A full export, including private answers, profiles, and history.</td></tr>
+            <tr><td><code>artifacts/interviews/ID/</code></td><td>The survey, email roster, delivery map, and manifest written by <code>interview build --output</code>. EP saves human <code>results.ep</code> here.</td></tr>
+            <tr><td><code>artifacts/personas/ID/agents.ep</code></td><td>The persona written by <code>persona build --output</code>.</td></tr>
+            <tr><td><code>artifacts/simulations/ID/</code></td><td>The run’s AgentList and manifest, followed by <code>results.ep</code> from the explicit <code>ep run</code>.</td></tr>
+            <tr><td><code>.bower/interviews/ID/survey.ep</code></td><td>A retained copy of the registered native EDSL survey.</td></tr>
+            <tr><td><code>.bower/interviews/ID/agents.ep</code></td><td>The target email roster for humanize delivery.</td></tr>
+            <tr><td><code>.bower/interviews/ID/manifest.json</code></td><td>Survey registration, question signature, and artifact hashes.</td></tr>
+            <tr><td><code>.bower/interviews/ID/results.ep</code></td><td>The retained native EDSL Results returned through EP.</td></tr>
+            <tr><td><code>.bower/personas/ID/agents.ep</code></td><td>The versioned synthetic persona and its sourced profile.</td></tr>
+            <tr><td><code>.bower/simulations/ID/</code></td><td>A simulation plan, bound AgentList, and registered model results.</td></tr>
+            <tr><td><code>.bower/bower.sqlite3</code></td><td>The canonical engagement record and registration history.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Reports omit stakeholder profile fields, raw answers, notes, and source locations. Review analyst-written summaries, rationale, and IDs for identifying details before sharing. Guides and full exports are private working artifacts.</p>
+        <h3>Run a ready-made version</h3>
+        <p>From the Bower repository, this script creates a similar study using local EDSL result fixtures. It exercises build and registration without hosting surveys or sending invitations:</p>
+        <div class="code-block"><div class="code-head">Terminal · automated demo</div><pre><code>python3 examples/demo.py --path /tmp/bower-demo
+python3 -m bower --project /tmp/bower-demo report</code></pre></div>
+        <h3>Use Bower from a calling agent</h3>
+        <p>Most commands return JSON. Ask <code>agent-start</code> for guidance after material changes, use <code>brief next</code> for commissioning and the explicit <code>ep humanize</code> commands above for delivery and result retrieval, and choose <code>--format json</code> for brief, guide, and report views. When working outside the engagement, place <code>--project PATH</code> before the subcommand.</p>
+        <div class="code-block"><div class="code-head">Prompt · give this to your calling agent</div><pre><code>Use Bower to manage this study. Record firm details and known people,
+with sources for their background. Review context show, then interview the commissioner,
+one question at a time, and record the answers in the brief.
+Build hypotheses with explicit alternatives and disconfirming evidence.
+Customize each stakeholder guide using known context, then build and
+register its EDSL survey with an explicit --output directory. Pass those
+artifact paths to ep humanize to host it and deliver an invitation
+to the target email. Retrieve native Results with
+ep humanize responses UUID --output results.ep, then use
+bower interview register-results ID --results results.ep.
+Link claims to those responses and check them against business
+data before assessing hypotheses. Track unresolved questions and follow-ups.</code></pre></div>
+      </section>
+      <footer>Bower · A worked stakeholder research example · This page is self-contained and can be read offline.</footer>
+    </article>
+  </main>
+  <span class="sr-only" role="status" aria-live="polite" id="copy-status"></span>
+  <script>
+    // Progressive enhancement: all examples and navigation work without JavaScript.
+    // Small, dependency-free shell lexer: textContent stays unchanged for copying.
+    document.querySelectorAll('.code-block').forEach(block => {
+      if (block.querySelector('.code-head').textContent.startsWith('Prompt')) return;
+      const code = block.querySelector('code');
+      const source = code.textContent;
+      const tokens = /("[^"]*"|'[^']*')|(#.*$)|(--?[a-zA-Z][a-zA-Z0-9_-]*)|(^[ \t]*(?:bower|ep|python3|cd)\b)|([\\]$)|(\b[0-9]+\b)/gm;
+      const classes = ['string', 'comment', 'flag', 'command', 'continuation', 'number'];
+      const fragment = document.createDocumentFragment();
+      let position = 0;
+      for (const match of source.matchAll(tokens)) {
+        fragment.appendChild(document.createTextNode(source.slice(position, match.index)));
+        const span = document.createElement('span');
+        const kind = match.slice(1).findIndex(value => value !== undefined);
+        span.className = `token ${classes[kind]}`;
+        span.textContent = match[0];
+        fragment.appendChild(span);
+        position = match.index + match[0].length;
+      }
+      fragment.appendChild(document.createTextNode(source.slice(position)));
+      code.replaceChildren(fragment);
+    });
+    document.querySelectorAll('.code-block').forEach((block, index) => {
+      const code = block.querySelector('code');
+      const head = block.querySelector('.code-head');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy';
+      button.style.display = 'inline-block';
+      button.textContent = 'Copy';
+      button.setAttribute('aria-label', `Copy example ${index + 1}`);
+      button.addEventListener('click', async () => {
+        try {
+          if (!navigator.clipboard) throw new Error('Clipboard unavailable');
+          await navigator.clipboard.writeText(code.textContent);
+          button.textContent = 'Copied';
+          document.getElementById('copy-status').textContent = `Example ${index + 1} copied.`;
+          setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+        } catch {
+          const selection = window.getSelection();
+          const range = document.createRange();
+          range.selectNodeContents(code);
+          selection.removeAllRanges();
+          selection.addRange(range);
+          button.textContent = 'Selected';
+          document.getElementById('copy-status').textContent = 'Code selected. Use your keyboard copy command.';
+          setTimeout(() => { button.textContent = 'Copy'; }, 2500);
+        }
+      });
+      head.appendChild(button);
+    });
+    if ('IntersectionObserver' in window) {
+      const links = [...document.querySelectorAll('.sidebar nav a')];
+      const observer = new IntersectionObserver(entries => {
+        const visible = entries.filter(entry => entry.isIntersecting);
+        if (!visible.length) return;
+        const id = visible[0].target.id;
+        links.forEach(link => {
+          if (link.getAttribute('href') === `#${id}`) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      }, { rootMargin: '-5% 0px -65% 0px', threshold: 0 });
+      document.querySelectorAll('article section').forEach(section => observer.observe(section));
+    }
+    const detailsForPrint = [...document.querySelectorAll('details')];
+    let previouslyOpen = [];
+    window.addEventListener('beforeprint', () => {
+      previouslyOpen = detailsForPrint.map(detail => detail.open);
+      detailsForPrint.forEach(detail => { detail.open = true; });
+    });
+    window.addEventListener('afterprint', () => {
+      detailsForPrint.forEach((detail, index) => { detail.open = previouslyOpen[index]; });
+    });
+  </script>
+</body>
+</html>

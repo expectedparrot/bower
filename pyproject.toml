@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bower"
+version = "0.1.0"
+description = "Hypothesis-driven stakeholder interviews and evidence tracking"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+edsl = ["edsl"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+bower = "bower.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["bower*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
