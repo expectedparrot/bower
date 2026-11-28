@@ -6,6 +6,7 @@ import argparse
 import json
 import sqlite3
 import sys
+from importlib.metadata import metadata
 from pathlib import Path
 
 from . import __version__, brief, context
@@ -33,7 +34,7 @@ def parser() -> Parser:
     init.add_argument(
         "--question", default="", help="Optional starting question; refined in the commissioning conversation."
     )
-    for name in ("status", "agent-start", "coverage"):
+    for name in ("status", "agent-start", "guide", "next", "coverage"):
         subs.add_parser(name)
 
     def group(name, help_text):
@@ -452,7 +453,17 @@ def run_brief(root: Path, name: str | None, role: str | None, stakeholder: str |
 def main(argv: list[str] | None = None) -> int:
     try:
         a = parser().parse_args(argv)
-        if a.command == "init":
+        if a.command == "guide":
+            result = {"markdown": metadata("bower")["Description"]}
+        elif a.command == "next":
+            try:
+                with Store(a.project) if a.project else Store.find() as store:
+                    result = w.next_steps(store)
+            except BowerError as exc:
+                if exc.code != "project_not_found":
+                    raise
+                result = {"next_step": "bower init PATH --company COMPANY"}
+        elif a.command == "init":
             result = Store.initialize(a.path, a.company, a.question)
         elif a.command == "brief" and a.action == "run":
             with Store(a.project) if a.project else Store.find() as store:
