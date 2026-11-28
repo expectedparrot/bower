@@ -10,6 +10,8 @@ Bower manages hypothesis-driven stakeholder studies: firm context, a commissioni
 
 The workflow is **record context → commission → structure → build surveys → execute through EP → register results → assess evidence**. Bower owns study design, versioned personas, and local records. EDSL / `ep` owns model inference, humanize hosting, email delivery, and response retrieval.
 
+Run `bower guide` for the workflow and `bower next` in the project directory for the next step.
+
 ## Record firm context and known people first
 
 ```bash
